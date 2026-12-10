@@ -16,3 +16,5 @@ Sub-workflow die door de MCP-server (WORKSHOP 10) als tool **`get_weather`** wor
 - De tool zoekt zelf de coördinaten op: het model hoeft geen latitude/longitude te gokken.
 - Een duidelijke `fout` is beter dan een lege respons: de agent kan bijsturen.
 - HTTP-nodes: retry 3× met 2 s wachttijd.
+
+**Publiceren verplicht:** deze flow wordt aangeroepen door een gepubliceerde MCP-server en moet daarom zelf ook gepubliceerd zijn. Anders krijgt de client de fout *"Workflow is not active and cannot be executed."*

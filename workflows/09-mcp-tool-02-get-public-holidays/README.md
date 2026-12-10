@@ -13,3 +13,5 @@ Sub-workflow die door de MCP-server (WORKSHOP 10) als tool **`get_public_holiday
 **Leerpunten**
 - Een 404 laat de flow niet crashen: de statuscode wordt een leesbare foutmelding voor de agent.
 - De lijst van de API wordt één compact item: minder tokens, makkelijker voor het model.
+
+**Publiceren verplicht:** deze flow wordt aangeroepen door een gepubliceerde MCP-server en moet daarom zelf ook gepubliceerd zijn. Anders krijgt de client de fout *"Workflow is not active and cannot be executed."*

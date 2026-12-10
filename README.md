@@ -40,7 +40,7 @@ Alle tools gebruiken **gratis API's zonder sleutel** (Open-Meteo, Nager.Date, Fr
    - `MCP-WORKSHOP-AUTH` – type *Bearer Auth*, met een zelfgekozen lang token (bv. `openssl rand -hex 32`)
    - `OpenRouter account` – type *OpenRouter*, met je (gratis) OpenRouter-key
    - Alleen voor WORKSHOP 12: `QdrantApi account` (Qdrant) en `Cloudfare` (type *OpenAI*, base URL van Cloudflare Workers AI, voor het embeddingmodel `@cf/baai/bge-m3`)
-2. **WORKSHOP 09** – importeer de drie tool-flows (*Workflows → Import from file*). Noteer van elke flow de **workflow-ID** (staat in de URL: `/workflow/<ID>`).
+2. **WORKSHOP 09** – importeer de drie tool-flows (*Workflows → Import from file*) en **publiceer** ze. Een sub-workflow die door een gepubliceerde MCP-server wordt aangeroepen, moet zelf ook gepubliceerd zijn, anders krijgt de client de fout *"Workflow is not active and cannot be executed."* Noteer van elke flow de **workflow-ID** (staat in de URL: `/workflow/<ID>`).
 3. **WORKSHOP 10** – importeer de server. Open elke tool-node (`get_weather`, `get_public_holidays`, `convert_currency`) en kies bij *Workflow* de juiste sub-workflow (de export bevat een placeholder `VERVANG_DOOR_ID_VAN: …`). Kies de credential `MCP-WORKSHOP-AUTH` en geef de trigger een **eigen path**. **Publiceer** de flow.
 4. **WORKSHOP 11** – importeer de client. Vervang in de MCP Client Tool-node `https://JOUW-N8N-HOST` door je eigen n8n-adres en kies de credentials. Klik *Open chat*.
 5. **WORKSHOP 12** (optioneel) – vereist een gevulde Qdrant-collectie `Human_Resources` (zie de workshop *RAG met n8n en Qdrant*). Importeer, kies de credentials, publiceer, en zet in WORKSHOP 11 de node *MCP Kennisbank* aan.

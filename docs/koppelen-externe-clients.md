@@ -124,6 +124,7 @@ Custom connectors in Claude.ai verwachten **OAuth** of geen authenticatie, geen 
 | 404 op `/mcp/...` | Flow niet gepubliceerd, of verkeerd path. |
 | 401 / 403 | Token verschilt van de credential op de server, of `Bearer ` ontbreekt. |
 | Tools verschijnen niet in Claude Desktop | Config-JSON ongeldig (komma's!), Node.js niet geïnstalleerd, of Claude Desktop niet herstart. Kijk in de MCP-logs van Claude Desktop. |
+| *Workflow is not active and cannot be executed.* | De sub-workflow achter de tool (WORKSHOP 09) is niet gepubliceerd. Publiceer ook de tool-flows. |
 | Tool geeft `fout` terug | Dat is gewenst gedrag: de tool meldt een ongeldige plaats, landcode of munt. |
 | Werkt in test, niet in productie | Je gebruikte de test-URL (`/mcp-test/`). Gebruik `/mcp/` na publiceren. |
 | Queue mode met meerdere webhook-replica's | MCP-verbindingen moeten bij dezelfde replica blijven; zie de n8n-documentatie van de MCP Server Trigger. |
