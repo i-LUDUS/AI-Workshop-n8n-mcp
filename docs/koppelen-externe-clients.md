@@ -1,6 +1,6 @@
 # Je n8n-MCP-server koppelen aan externe AI-tools
 
-Een MCP-server in n8n (WORKSHOP 10 en 12) is niet alleen voor n8n-agents. Elke client die MCP spreekt, kan je tools gebruiken. In deze handleiding koppel je de server **Reisinfo** aan Claude Desktop, Claude Code, Cursor en VS Code.
+Een MCP-server in n8n (WORKSHOP 10 en 12) is niet alleen voor n8n-agents. Elke client die MCP spreekt, kan je tools gebruiken. In deze handleiding koppel je de server **Reisinfo** aan Claude (web en app), Claude Desktop, Claude Code, Cursor en VS Code.
 
 ## Wat heb je nodig?
 
@@ -106,9 +106,19 @@ Bestand `.vscode/mcp.json`. Het token wordt bij de eerste start gevraagd en niet
 }
 ```
 
-## 6. Claude.ai (web): custom connector
+## 6. Claude (web en app): custom connector
 
-Custom connectors in Claude.ai verwachten **OAuth** of geen authenticatie, geen vast Bearer token. Een MCP Server Trigger met Bearer auth koppel je daarom via Claude Desktop (stap 2). De MCP Server Trigger (v2+) biedt ook *n8n User Auth (OAuth2)*, maar er zijn meldingen dat de koppeling met Claude.ai daarmee nog niet altijd lukt. Test dat vooraf.
+Werkt zonder `mcp-remote` of Node.js. Claude verbindt vanuit de cloud, dus je n8n-host moet publiek bereikbaar zijn.
+
+1. Ga naar *Customize → Connectors* (of *Plugins*) → **Add** → **Custom** → **Web**.
+2. Geef een naam (bv. `n8n Reisinfo`) en de **Server URL** `https://JOUW-N8N-HOST/mcp/workshop-mcp-reisinfo-01` → *Continue*.
+3. Kies bij de authenticatie **API key**. Staat die optie er niet, kies dan **No sign-in**.
+4. Voeg onder **Request headers** toe: naam `Authorization`, waarde `Bearer <JOUW_TOKEN>`.
+5. *Add*, en zet de connector daarna aan in een chat.
+
+Let op: iedereen die deze connector gebruikt, deelt hetzelfde token. Vervang het token na de workshop.
+
+Bron: [Claude Help Center – Custom connectors](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)
 
 ## Oefeningen
 

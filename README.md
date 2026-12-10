@@ -32,7 +32,7 @@ Alle tools gebruiken **gratis API's zonder sleutel** (Open-Meteo, Nager.Date, Fr
 | [`workflows/10-mcp-server-reisinfo`](workflows/10-mcp-server-reisinfo) | WORKSHOP 10 - MCP-SERVER-REISINFO-01 | MCP Server Trigger, tooldescriptions, server-instructions, Bearer auth |
 | [`workflows/11-mcp-client-reisassistent`](workflows/11-mcp-client-reisassistent) | WORKSHOP 11 - MCP-CLIENT-REISASSISTENT-01 | Een AI Agent die zijn tools via MCP ophaalt |
 | [`workflows/12-mcp-server-kennisbank`](workflows/12-mcp-server-kennisbank) | WORKSHOP 12 - MCP-SERVER-KENNISBANK-01 | Een RAG-kennisbank (Qdrant) als MCP-tool aanbieden |
-| [`docs/koppelen-externe-clients.md`](docs/koppelen-externe-clients.md) | – | Je n8n-MCP-server gebruiken vanuit Claude Desktop, Claude Code, Cursor en VS Code |
+| [`docs/koppelen-externe-clients.md`](docs/koppelen-externe-clients.md) | – | Je n8n-MCP-server gebruiken vanuit Claude (web/app), Claude Desktop, Claude Code, Cursor en VS Code |
 
 ## Importeren: in deze volgorde
 
