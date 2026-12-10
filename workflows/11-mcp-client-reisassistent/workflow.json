@@ -1,0 +1,254 @@
+{
+  "name": "WORKSHOP 11 - MCP-CLIENT-REISASSISTENT-01",
+  "nodes": [
+    {
+      "id": "efed0890-ef43-4033-8a4d-c995904066d2",
+      "name": "Chatbericht ontvangen",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "options": {
+          "responseMode": "streaming"
+        }
+      },
+      "webhookId": "f132e2af-f076-44c5-8099-eccdd28a890d"
+    },
+    {
+      "id": "ca459da2-0d96-40b2-9605-f9f46a3fc96b",
+      "name": "Reisassistent (MCP-client)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "promptType": "auto",
+        "options": {
+          "systemMessage": "=Je bent een behulpzame reisassistent. Je antwoordt kort en duidelijk in de taal van de gebruiker (standaard Nederlands).\nVandaag is het {{ $now.setZone(\"Europe/Brussels\").toFormat(\"cccc d LLLL yyyy\") }}.\n\nJe tools komen van MCP-servers:\n- \"MCP Reisinfo\" geeft je de tools get_weather, get_public_holidays en convert_currency.\n- \"MCP Kennisbank (WORKSHOP 12)\" (als die aanstaat) geeft je de tool zoek_in_kennisbank voor vragen over de documenten in de kennisbank.\n\nRegels:\n- Gebruik voor weer, feestdagen en wisselkoersen ALTIJD de tools; verzin geen cijfers en reken niet zelf om.\n- Combineer tools als de vraag dat vraagt (bv. weer + feestdagen voor een citytrip).\n- Geeft een tool een veld \"fout\" terug, leg dat kort uit en stel een oplossing voor.\n- Vermeld onderaan kort welke tool(s) en bron(nen) je gebruikt hebt.",
+          "maxIterations": 8,
+          "enableStreaming": true
+        }
+      }
+    },
+    {
+      "id": "687485a0-fe2c-4524-8e2a-8e3d34bc4d20",
+      "name": "Gratis LLM (OpenRouter)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        180,
+        260
+      ],
+      "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "credentials": {
+        "openRouterApi": {
+          "id": "VERVANG_DOOR_EIGEN_CREDENTIAL",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "id": "f4e78ba4-0aae-41ef-a788-85be5987062e",
+      "name": "Kortetermijngeheugen",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        360,
+        260
+      ],
+      "parameters": {
+        "contextWindowLength": 10
+      }
+    },
+    {
+      "id": "5df5806e-b68e-4a15-9712-2fe63967e56f",
+      "name": "MCP Reisinfo",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        560,
+        260
+      ],
+      "parameters": {
+        "endpointUrl": "https://JOUW-N8N-HOST/mcp/workshop-mcp-reisinfo-01",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "include": "all",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "VERVANG_DOOR_EIGEN_CREDENTIAL",
+          "name": "MCP-WORKSHOP-AUTH"
+        }
+      }
+    },
+    {
+      "id": "9f427262-2701-4d5a-a65f-c4ee39eaec2b",
+      "name": "MCP Kennisbank (WORKSHOP 12)",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        740,
+        260
+      ],
+      "parameters": {
+        "endpointUrl": "https://JOUW-N8N-HOST/mcp/workshop-mcp-kennisbank-01",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "include": "all",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "disabled": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "VERVANG_DOOR_EIGEN_CREDENTIAL",
+          "name": "MCP-WORKSHOP-AUTH"
+        }
+      }
+    },
+    {
+      "id": "000c1251-11bb-4f78-a269-1ea85f2b1044",
+      "name": "Sticky Note 14a23b2a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -260
+      ],
+      "parameters": {
+        "content": "## WORKSHOP 11 – MCP-client: Reisassistent\nEen gewone n8n **AI Agent** die zijn tools niet zelf heeft, maar ze **ophaalt bij een MCP-server** (WORKSHOP 10).\n\n**Voorwaarden:**\n1. WORKSHOP 10 is **gepubliceerd** (anders geen productie-URL).\n2. De **Bearer-credential** hier is dezelfde als op de server.\n\n**Testen:** *Open chat* en probeer:\n- *Wat voor weer is het nu in Lissabon?*\n- *Welke feestdagen heeft Japan in 2027?*\n- *Hoeveel yen is 250 euro?*\n- *Ik ga in mei naar Kopenhagen met 800 euro: weer, feestdagen en hoeveel kronen is dat?*\n- *Wat voor weer is het in Xyzzy?* (foutafhandeling)",
+        "color": 4,
+        "width": 460,
+        "height": 640
+      }
+    },
+    {
+      "id": "5b8db3a1-b5ee-42c6-b613-7aa5bd2bd9fa",
+      "name": "Sticky Note ea39a6e2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -260
+      ],
+      "parameters": {
+        "content": "### 1. AI Agent\nDe system message noemt de **MCP-clients**, niet de individuele tools: die ontdekt de agent zelf bij de server (*tools/list*).\n\n👉 Bekijk de **Logs**: je ziet de MCP-toolcall en het antwoord van de sub-workflow.",
+        "color": 5,
+        "width": 420,
+        "height": 220
+      }
+    },
+    {
+      "id": "95def662-1249-4b50-8e71-a7e833ddaa25",
+      "name": "Sticky Note 4dbe9ce7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        440
+      ],
+      "parameters": {
+        "content": "### 2. MCP Client Tool\n- **Endpoint**: productie-URL van de MCP Server Trigger\n- **Transport**: HTTP Streamable\n- **Auth**: Bearer (zelfde credential als de server)\n- **Tools to include**: *All*, of kies er enkele\n\n💡 Oefening: zet **MCP Kennisbank** aan nadat WORKSHOP 12 gepubliceerd is, en vraag iets over de HR-documenten.",
+        "color": 3,
+        "width": 360,
+        "height": 280
+      }
+    },
+    {
+      "id": "4b2bfc8e-9f28-4bb8-a6da-098398a82008",
+      "name": "Sticky Note fc3e6485",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        440
+      ],
+      "parameters": {
+        "content": "### 3. Brein + geheugen\nGratis OpenRouter-model (moet **tool calling** ondersteunen) en Simple Memory (10 berichten).",
+        "color": 6,
+        "width": 360,
+        "height": 160
+      }
+    }
+  ],
+  "connections": {
+    "Chatbericht ontvangen": {
+      "main": [
+        [
+          {
+            "node": "Reisassistent (MCP-client)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gratis LLM (OpenRouter)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reisassistent (MCP-client)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kortetermijngeheugen": {
+      "ai_memory": [
+        [
+          {
+            "node": "Reisassistent (MCP-client)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Reisinfo": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reisassistent (MCP-client)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Kennisbank (WORKSHOP 12)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reisassistent (MCP-client)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

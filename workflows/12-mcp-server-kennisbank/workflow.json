@@ -1,0 +1,142 @@
+{
+  "name": "WORKSHOP 12 - MCP-SERVER-KENNISBANK-01",
+  "nodes": [
+    {
+      "id": "0b8b2b6c-ff68-44b4-af34-d18b897b4ee3",
+      "name": "MCP Server – Kennisbank",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "workshop-mcp-kennisbank-01",
+        "instructions": "Deze MCP-server geeft alleen-lezen toegang tot een kennisbank met interne HR-documenten.\n\n- Gebruik zoek_in_kennisbank voor elke inhoudelijke vraag over de documenten, ook als je denkt het antwoord te kennen.\n- Antwoord uitsluitend op basis van de teruggegeven fragmenten. Staat het antwoord er niet in, zeg dat dan eerlijk.\n- Vermeld de bron met de bestandsnaam uit de metadata.\n- Levert een zoekvraag te weinig op, probeer dan één keer een andere formulering."
+      },
+      "webhookId": "7b9c581a-ad85-44e3-b585-01447d3aaa3e",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "VERVANG_DOOR_EIGEN_CREDENTIAL",
+          "name": "MCP-WORKSHOP-AUTH"
+        }
+      }
+    },
+    {
+      "id": "982452f8-5252-4103-87ad-e7520bdf4beb",
+      "name": "zoek_in_kennisbank",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Doorzoekt de kennisbank met interne HR-documenten (Qdrant-collectie Human_Resources). Gebruik deze tool voor elke inhoudelijke vraag over die documenten. Geef een korte, specifieke zoekvraag mee. Geeft de 5 best passende tekstfragmenten terug, met metadata zoals de bestandsnaam (veld bestandsnaam) voor bronvermelding.",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Human_Resources",
+          "cachedResultName": "Human_Resources"
+        },
+        "topK": 5,
+        "includeDocumentMetadata": true,
+        "options": {}
+      },
+      "credentials": {
+        "qdrantApi": {
+          "id": "VERVANG_DOOR_EIGEN_CREDENTIAL",
+          "name": "QdrantApi account"
+        }
+      }
+    },
+    {
+      "id": "fae883ad-b92c-443b-a2d3-d459db132c34",
+      "name": "Embeddings – Cloudflare bge-m3",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        420
+      ],
+      "parameters": {
+        "model": "@cf/baai/bge-m3",
+        "options": {
+          "encodingFormat": "float"
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "VERVANG_DOOR_EIGEN_CREDENTIAL",
+          "name": "Cloudfare"
+        }
+      }
+    },
+    {
+      "id": "e69d1deb-767d-4af5-9c41-0058d74b6e49",
+      "name": "Sticky Note a1a8c0b7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -280
+      ],
+      "parameters": {
+        "content": "## WORKSHOP 12 – RAG als MCP-tool\nDe kennisbank uit de RAG-workshop (WORKSHOP 07/08) wordt een **MCP-tool**. Zo kan elke MCP-client (n8n-agent, Claude, Cursor …) in je documenten zoeken, zonder dat hij Qdrant of het embeddingmodel moet kennen.\n\n**RAG-gegevens**\n- Collectie: `Human_Resources` (1024 dim, Cosine), gevuld door WORKSHOP 07\n- Embeddingmodel: `@cf/baai/bge-m3` via credential *Cloudfare*, **Encoding Format = float**\n- Top K: 5, metadata mee (o.a. `bestandsnaam`)\n- Chatmodel: geen! Dat zit bij de **client**.\n\n**Alleen-lezen:** deze server kan de collectie niet wijzigen.\n**Endpoint:** `https://<jouw-n8n>/mcp/workshop-mcp-kennisbank-01` (Bearer auth)",
+        "color": 4,
+        "width": 460,
+        "height": 640
+      }
+    },
+    {
+      "id": "dcee7731-42db-4d75-97fc-26f652fd3591",
+      "name": "Sticky Note 1e42296e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        120
+      ],
+      "parameters": {
+        "content": "### Qdrant Vector Store – *retrieve-as-tool*\nDe **node-naam** wordt de toolnaam: `zoek_in_kennisbank`. De **tool description** vertelt het model wanneer het de tool gebruikt.\n\n⚠️ Gebruik **hetzelfde embeddingmodel** als de upsert-flow (WORKSHOP 07), anders: dimensiefout of onzinresultaten.\n\n💡 Oefening: koppel deze server in WORKSHOP 11 (node *MCP Kennisbank* aanzetten) en in Claude Desktop. Stel dezelfde vraag in beide clients.",
+        "color": 3,
+        "width": 420,
+        "height": 320
+      }
+    }
+  ],
+  "connections": {
+    "zoek_in_kennisbank": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server – Kennisbank",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings – Cloudflare bge-m3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "zoek_in_kennisbank",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

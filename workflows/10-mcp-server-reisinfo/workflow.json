@@ -1,0 +1,268 @@
+{
+  "name": "WORKSHOP 10 - MCP-SERVER-REISINFO-01",
+  "nodes": [
+    {
+      "id": "0bdcf375-5f6c-4271-94ed-ab613296756b",
+      "name": "MCP Server – Reisinfo",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "workshop-mcp-reisinfo-01",
+        "instructions": "Deze MCP-server geeft actuele reisinformatie: weer, officiële feestdagen en wisselkoersen.\n\n- Gebruik get_weather voor elke vraag over het weer op een plaats.\n- Gebruik get_public_holidays voor feestdagen; zet een land eerst om naar zijn ISO-landcode van 2 letters.\n- Gebruik convert_currency voor elke omrekening tussen munten; reken nooit zelf.\n- Geeft een tool een veld \"fout\" terug, leg dat dan uit aan de gebruiker en verzin geen data.\n- Vermeld de bron die de tool teruggeeft."
+      },
+      "webhookId": "cdf0785b-6766-4901-99e2-60c6e98f7eb3",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "VERVANG_DOOR_EIGEN_CREDENTIAL",
+          "name": "MCP-WORKSHOP-AUTH"
+        }
+      }
+    },
+    {
+      "id": "68117c38-0667-4e0d-84a7-338780492b1c",
+      "name": "get_weather",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -200,
+        240
+      ],
+      "parameters": {
+        "description": "Geeft het actuele weer en de minimum/maximumtemperatuur en neerslagkans van vandaag voor een plaats. Input: plaatsnaam (bv. \"Gent\" of \"Lissabon\"). Geeft een veld \"fout\" terug als de plaats niet gevonden wordt.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VERVANG_DOOR_ID_VAN: WORKSHOP 09 - MCP-TOOL-01-get_weather",
+          "cachedResultName": "WORKSHOP 09 - MCP-TOOL-01-get_weather"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "plaats": "={{ $fromAI('plaats', 'Naam van de stad of gemeente, bv. Gent', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "plaats",
+              "displayName": "plaats",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    },
+    {
+      "id": "40fe6085-5b88-41a5-9500-4cda226c9637",
+      "name": "get_public_holidays",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {
+        "description": "Geeft de officiële feestdagen van een land voor een jaar (datum, lokale naam, Engelse naam). Input: ISO-landcode van 2 letters (bv. BE, NL, JP) en jaartal. Geeft een veld \"fout\" terug bij een ongeldige landcode.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VERVANG_DOOR_ID_VAN: WORKSHOP 09 - MCP-TOOL-02-get_public_holidays",
+          "cachedResultName": "WORKSHOP 09 - MCP-TOOL-02-get_public_holidays"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "landcode": "={{ $fromAI('landcode', 'ISO 3166-1 alpha-2 landcode, bv. BE', 'string') }}",
+            "jaar": "={{ $fromAI('jaar', 'Jaartal van 4 cijfers, bv. 2027', 'number') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "landcode",
+              "displayName": "landcode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "jaar",
+              "displayName": "jaar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    },
+    {
+      "id": "be852bf6-0deb-47ee-856c-895644f4b31e",
+      "name": "convert_currency",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        240
+      ],
+      "parameters": {
+        "description": "Rekent een bedrag om van de ene munt naar de andere met de actuele ECB-referentiekoersen. Input: bedrag, van_munt en naar_munt als ISO-code van 3 letters (bv. EUR, USD, JPY). Geeft het omgerekende resultaat en de koersdatum terug.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VERVANG_DOOR_ID_VAN: WORKSHOP 09 - MCP-TOOL-03-convert_currency",
+          "cachedResultName": "WORKSHOP 09 - MCP-TOOL-03-convert_currency"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "bedrag": "={{ $fromAI('bedrag', 'Bedrag dat omgerekend moet worden, bv. 100', 'number') }}",
+            "van_munt": "={{ $fromAI('van_munt', 'ISO-muntcode van 3 letters van het bedrag, bv. EUR', 'string') }}",
+            "naar_munt": "={{ $fromAI('naar_munt', 'ISO-muntcode van 3 letters waarnaar omgerekend wordt, bv. USD', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "bedrag",
+              "displayName": "bedrag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "van_munt",
+              "displayName": "van_munt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "naar_munt",
+              "displayName": "naar_munt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    },
+    {
+      "id": "69ecd924-a851-47ed-9bff-115bf4c010eb",
+      "name": "Sticky Note 2012c473",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -280
+      ],
+      "parameters": {
+        "content": "## WORKSHOP 10 – MCP-server \"Reisinfo\"\nDeze flow maakt van drie gewone n8n-flows (WORKSHOP 09) een **MCP-server**. Elke MCP-client (een n8n AI Agent, Claude Desktop, Cursor, VS Code …) kan de tools ontdekken en gebruiken.\n\n**Tools:** get_weather · get_public_holidays · convert_currency\n**Endpoint:** `https://<jouw-n8n>/mcp/workshop-mcp-reisinfo-01`\n**Authenticatie:** Bearer token (credential *MCP-WORKSHOP-AUTH*)\n\n⚠️ De **productie-URL** werkt pas als de flow **gepubliceerd** is. De test-URL (`/mcp-test/…`) werkt alleen zolang je in de editor op *Listen for test event* klikt.",
+        "color": 4,
+        "width": 460,
+        "height": 560
+      }
+    },
+    {
+      "id": "3125fe18-61e1-4dfb-8cae-221179196a8d",
+      "name": "Sticky Note e5dc09bb",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -280
+      ],
+      "parameters": {
+        "content": "### 1. MCP Server Trigger\n- **Path**: kies per deelnemer een eigen pad, anders botsen de endpoints.\n- **Instructions**: worden naar de client gestuurd en komen in de system prompt van het model. Gebruik ze voor regels die over meerdere tools gaan.\n- **Bearer auth**: zonder token geen toegang. Het token zit in de credential, nooit in de flow.",
+        "color": 5,
+        "width": 520,
+        "height": 240
+      }
+    },
+    {
+      "id": "b158967c-d39e-4f56-8876-c124d1969dcc",
+      "name": "Sticky Note dd7a4076",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        400
+      ],
+      "parameters": {
+        "content": "### 2. Tools = Call n8n Workflow Tool\nElke tool roept een sub-workflow aan. De **naam** van de node wordt de **toolnaam** (snake_case, Engels) en de **description** vertelt het model wanneer het de tool moet gebruiken. Het model vult de parameters in via de fromAI-functie.\n\n💡 Oefening: voeg een vierde tool toe (bv. een HTTP Request Tool naar een gratis API) en kijk of de client hem meteen ziet.",
+        "color": 3,
+        "width": 520,
+        "height": 260
+      }
+    }
+  ],
+  "connections": {
+    "get_weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server – Reisinfo",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_public_holidays": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server – Reisinfo",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "convert_currency": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server – Reisinfo",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

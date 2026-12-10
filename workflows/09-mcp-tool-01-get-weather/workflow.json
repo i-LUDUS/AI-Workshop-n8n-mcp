@@ -1,0 +1,382 @@
+{
+  "name": "WORKSHOP 09 - MCP-TOOL-01-get_weather",
+  "nodes": [
+    {
+      "id": "57ee1572-27ac-4454-991b-e3fb78dc6021",
+      "name": "Tool-aanroep (plaats)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "plaats",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ccb6ac04-f390-4567-b4f9-eee096b0dbb6",
+      "name": "Plaats opzoeken (Open-Meteo Geocoding)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.plaats }}"
+            },
+            {
+              "name": "count",
+              "value": "1"
+            },
+            {
+              "name": "language",
+              "value": "nl"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "0c825ae1-9382-45a8-8dc9-eb73141a9d1c",
+      "name": "Plaats gevonden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.results }}",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "0d9d713e-6bdb-4fee-8dc7-f56efc68f6ed",
+      "name": "Weer ophalen (Open-Meteo Forecast)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        -100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "={{ $json.results[0].latitude }}"
+            },
+            {
+              "name": "longitude",
+              "value": "={{ $json.results[0].longitude }}"
+            },
+            {
+              "name": "current",
+              "value": "temperature_2m,apparent_temperature,precipitation,wind_speed_10m,weather_code"
+            },
+            {
+              "name": "daily",
+              "value": "temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+            },
+            {
+              "name": "timezone",
+              "value": "Europe/Brussels"
+            },
+            {
+              "name": "forecast_days",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "59a3fec4-6a0b-4ba6-8e3a-55907032c7a3",
+      "name": "Antwoord voor de agent",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        -100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w-plaats",
+              "name": "plaats",
+              "value": "={{ $('Plaats opzoeken (Open-Meteo Geocoding)').item.json.results[0].name }}, {{ $('Plaats opzoeken (Open-Meteo Geocoding)').item.json.results[0].country }}",
+              "type": "string"
+            },
+            {
+              "id": "w-tijd",
+              "name": "tijdstip",
+              "value": "={{ $json.current.time }}",
+              "type": "string"
+            },
+            {
+              "id": "w-temp",
+              "name": "temperatuur_c",
+              "value": "={{ $json.current.temperature_2m }}",
+              "type": "number"
+            },
+            {
+              "id": "w-gevoel",
+              "name": "gevoelstemperatuur_c",
+              "value": "={{ $json.current.apparent_temperature }}",
+              "type": "number"
+            },
+            {
+              "id": "w-neerslag",
+              "name": "neerslag_mm",
+              "value": "={{ $json.current.precipitation }}",
+              "type": "number"
+            },
+            {
+              "id": "w-wind",
+              "name": "wind_kmh",
+              "value": "={{ $json.current.wind_speed_10m }}",
+              "type": "number"
+            },
+            {
+              "id": "w-code",
+              "name": "weercode_wmo",
+              "value": "={{ $json.current.weather_code }}",
+              "type": "number"
+            },
+            {
+              "id": "w-max",
+              "name": "max_vandaag_c",
+              "value": "={{ $json.daily.temperature_2m_max[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "w-min",
+              "name": "min_vandaag_c",
+              "value": "={{ $json.daily.temperature_2m_min[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "w-kans",
+              "name": "kans_op_neerslag_pct",
+              "value": "={{ $json.daily.precipitation_probability_max[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "w-bron",
+              "name": "bron",
+              "value": "Open-Meteo",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5b49a8ec-3357-4308-b5d6-4a8b8c237eff",
+      "name": "Foutmelding: plaats niet gevonden",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        140
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w-fout",
+              "name": "fout",
+              "value": "=Plaats '{{ $('Tool-aanroep (plaats)').item.json.plaats }}' niet gevonden. Vraag de gebruiker om een andere schrijfwijze of een grotere stad in de buurt.",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f2800313-347c-4bfc-946f-a2ce7e0c3b83",
+      "name": "Sticky Note b0822d99",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ],
+      "parameters": {
+        "content": "## WORKSHOP 09 – MCP-tool: get_weather\nEen **sub-workflow** die later als **MCP-tool** wordt aangeboden door de MCP-server (WORKSHOP 10).\n\n**Input:** `plaats` (tekst, bv. \"Gent\")\n**Output:** één item met het actuele weer + min/max van vandaag, of een veld `fout`.\n\n**Gratis:** Open-Meteo, geen API-key.\n\n**Waarom een aparte flow?** Eén keer bouwen, door elke MCP-client herbruikbaar (n8n-agent, Claude, Cursor …).",
+        "color": 4,
+        "width": 400,
+        "height": 520
+      }
+    },
+    {
+      "id": "133ba184-c919-4695-ae71-7424fdef2627",
+      "name": "Sticky Note d50f7c58",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ],
+      "parameters": {
+        "content": "### 1. Execute Workflow Trigger\nDefinieert de **inputvelden** van de tool. De MCP-server laat het taalmodel `plaats` invullen (fromAI-functie).\n\n💡 Test: zet pin data op deze node (bv. `{\"plaats\":\"Brugge\"}`) en klik *Execute workflow*.",
+        "color": 7,
+        "width": 240,
+        "height": 240
+      }
+    },
+    {
+      "id": "ddfb7981-1bde-47eb-8f15-5dbc8aa73281",
+      "name": "Sticky Note 0af6a362",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -260
+      ],
+      "parameters": {
+        "content": "### 2. Plaats → coördinaten\nDe tool zoekt zelf de coördinaten op. Zo hoeft het taalmodel geen latitude/longitude te gokken. **Retry**: 3×, 2 s.",
+        "color": 5,
+        "width": 420,
+        "height": 240
+      }
+    },
+    {
+      "id": "a390f757-db09-4fdd-ab1b-2454f3ebd1c9",
+      "name": "Sticky Note c9788148",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -300
+      ],
+      "parameters": {
+        "content": "### 3. Compact antwoord\nGeef het model **alleen wat het nodig heeft**, met duidelijke veldnamen. Een duidelijke `fout` is beter dan een lege respons: de agent kan dan zelf bijsturen.",
+        "color": 6,
+        "width": 440,
+        "height": 200
+      }
+    }
+  ],
+  "connections": {
+    "Tool-aanroep (plaats)": {
+      "main": [
+        [
+          {
+            "node": "Plaats opzoeken (Open-Meteo Geocoding)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plaats opzoeken (Open-Meteo Geocoding)": {
+      "main": [
+        [
+          {
+            "node": "Plaats gevonden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plaats gevonden?": {
+      "main": [
+        [
+          {
+            "node": "Weer ophalen (Open-Meteo Forecast)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Foutmelding: plaats niet gevonden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weer ophalen (Open-Meteo Forecast)": {
+      "main": [
+        [
+          {
+            "node": "Antwoord voor de agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
